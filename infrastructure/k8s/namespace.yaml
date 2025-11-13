@@ -1,0 +1,233 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dfi-platform
+  labels:
+    name: dfi-platform
+    environment: production
+    team: platform
+    cost-center: dfi-ops
+  annotations:
+    description: "DFI Platform - African Development Finance Infrastructure"
+
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dfi-platform-quota
+  namespace: dfi-platform
+spec:
+  hard:
+    # Compute resources
+    requests.cpu: "50"
+    requests.memory: "100Gi"
+    limits.cpu: "100"
+    limits.memory: "200Gi"
+    
+    # Storage
+    persistentvolumeclaims: "20"
+    requests.storage: "500Gi"
+    
+    # Objects
+    pods: "100"
+    services: "20"
+    secrets: "50"
+    configmaps: "50"
+    
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: dfi-platform-limits
+  namespace: dfi-platform
+spec:
+  limits:
+  # Pod limits
+  - type: Pod
+    max:
+      cpu: "8"
+      memory: "16Gi"
+    min:
+      cpu: "100m"
+      memory: "128Mi"
+  
+  # Container limits
+  - type: Container
+    default:
+      cpu: "500m"
+      memory: "512Mi"
+    defaultRequest:
+      cpu: "100m"
+      memory: "128Mi"
+    max:
+      cpu: "4"
+      memory: "8Gi"
+    min:
+      cpu: "50m"
+      memory: "64Mi"
+  
+  # PVC limits
+  - type: PersistentVolumeClaim
+    max:
+      storage: "100Gi"
+    min:
+      storage: "1Gi"
+
+---
+# Network Policy - Default deny all ingress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: dfi-platform
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+
+---
+# Network Policy - Allow API traffic
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-traffic
+  namespace: dfi-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: dfi-platform-api
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow from ingress controller
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8080
+  
+  # Allow from monitoring (Prometheus)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 9090
+  
+  egress:
+  # Allow to database
+  - to:
+    - podSelector:
+        matchLabels:
+          app: postgresql
+    ports:
+    - protocol: TCP
+      port: 5432
+  
+  # Allow to Redis
+  - to:
+    - podSelector:
+        matchLabels:
+          app: redis
+    ports:
+    - protocol: TCP
+      port: 6379
+  
+  # Allow to external services (BigQuery, Vertex AI, etc.)
+  - to:
+    - namespaceSelector: {}
+    ports:
+    - protocol: TCP
+      port: 443
+  
+  # Allow DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    - podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+
+---
+# RBAC - Service Account
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dfi-platform-sa
+  namespace: dfi-platform
+  annotations:
+    iam.gke.io/gcp-service-account: dfi-platform-sa@PROJECT_ID.iam.gserviceaccount.com
+
+---
+# RBAC - Role for application
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dfi-platform-role
+  namespace: dfi-platform
+rules:
+# Read access to ConfigMaps and Secrets
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list", "watch"]
+
+# Read access to Services
+- apiGroups: [""]
+  resources: ["services"]
+  verbs: ["get", "list"]
+
+# Read access to Pods (for service discovery)
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list"]
+
+---
+# RBAC - RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dfi-platform-rolebinding
+  namespace: dfi-platform
+subjects:
+- kind: ServiceAccount
+  name: dfi-platform-sa
+  namespace: dfi-platform
+roleRef:
+  kind: Role
+  name: dfi-platform-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# RBAC - ClusterRole for cross-namespace access
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dfi-platform-cluster-role
+rules:
+# Access to custom resources (if needed)
+- apiGroups: ["apiextensions.k8s.io"]
+  resources: ["customresourcedefinitions"]
+  verbs: ["get", "list"]
+
+---
+# RBAC - ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dfi-platform-cluster-rolebinding
+subjects:
+- kind: ServiceAccount
+  name: dfi-platform-sa
+  namespace: dfi-platform
+roleRef:
+  kind: ClusterRole
+  name: dfi-platform-cluster-role
+  apiGroup: rbac.authorization.k8s.io

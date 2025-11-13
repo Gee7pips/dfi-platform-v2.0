@@ -1,0 +1,127 @@
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: google-cloud-bigquery in c:\users\kadia\appdata\roaming\python\python314\site-packages (3.38.0)
+Requirement already satisfied: google-cloud-storage in c:\users\kadia\appdata\roaming\python\python314\site-packages (3.5.0)
+Requirement already satisfied: google-cloud-aiplatform in c:\users\kadia\appdata\roaming\python\python314\site-packages (1.126.1)
+Collecting google-cloud-run
+  Using cached google_cloud_run-0.12.0-py3-none-any.whl.metadata (9.7 kB)
+Collecting google-cloud-pubsub
+  Using cached google_cloud_pubsub-2.33.0-py3-none-any.whl.metadata (10 kB)
+Collecting google-cloud-logging
+  Using cached google_cloud_logging-3.12.1-py2.py3-none-any.whl.metadata (5.0 kB)
+Collecting google-cloud-monitoring
+  Using cached google_cloud_monitoring-2.28.0-py3-none-any.whl.metadata (10 kB)
+Collecting google-cloud-kms
+  Using cached google_cloud_kms-3.7.0-py3-none-any.whl.metadata (10 kB)
+Collecting google-cloud-dlp
+  Using cached google_cloud_dlp-3.33.0-py3-none-any.whl.metadata (9.9 kB)
+Collecting scikit-learn
+  Using cached scikit_learn-1.7.2-cp314-cp314-win_amd64.whl.metadata (11 kB)
+Collecting xgboost
+  Using cached xgboost-3.1.1-py3-none-win_amd64.whl.metadata (2.1 kB)
+Collecting lightgbm
+  Using cached lightgbm-4.6.0-py3-none-win_amd64.whl.metadata (17 kB)
+Collecting pandas
+  Downloading pandas-2.3.3-cp314-cp314-win_amd64.whl.metadata (19 kB)
+Requirement already satisfied: numpy in c:\users\kadia\appdata\roaming\python\python314\site-packages (2.3.4)
+Collecting scipy
+  Downloading scipy-1.16.3-cp314-cp314-win_amd64.whl.metadata (60 kB)
+Collecting mlflow
+  Downloading mlflow-3.6.0-py3-none-any.whl.metadata (31 kB)
+Collecting evidently
+  Downloading evidently-0.7.15-py3-none-any.whl.metadata (11 kB)
+Collecting alibi
+  Downloading alibi-0.9.6-py3-none-any.whl.metadata (22 kB)
+Collecting alibi-detect
+  Downloading alibi_detect-0.12.0-py3-none-any.whl.metadata (28 kB)
+Collecting shap
+  Downloading shap-0.49.1.tar.gz (4.1 MB)
+     ---------------------------------------- 4.1/4.1 MB 2.0 MB/s  0:00:02
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting pyarrow
+  Downloading pyarrow-22.0.0-cp314-cp314-win_amd64.whl.metadata (3.3 kB)
+Collecting fastparquet
+  Downloading fastparquet-2024.11.0.tar.gz (467 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: fastapi in c:\users\kadia\appdata\roaming\python\python314\site-packages (0.121.1)
+Requirement already satisfied: pydantic in c:\users\kadia\appdata\roaming\python\python314\site-packages (2.12.4)
+Collecting python-multipart
+  Using cached python_multipart-0.0.20-py3-none-any.whl.metadata (1.8 kB)
+Collecting python-dotenv
+  Downloading python_dotenv-1.2.1-py3-none-any.whl.metadata (25 kB)
+Collecting cryptography
+  Downloading cryptography-46.0.3-cp311-abi3-win_amd64.whl.metadata (5.7 kB)
+Collecting sqlalchemy
+  Downloading sqlalchemy-2.0.44-py3-none-any.whl.metadata (9.5 kB)
+Collecting redis
+  Downloading redis-7.0.1-py3-none-any.whl.metadata (12 kB)
+Collecting psycopg2-binary
+  Downloading psycopg2_binary-2.9.11-cp314-cp314-win_amd64.whl.metadata (5.1 kB)
+Collecting great-expectations
+  Downloading great_expectations-0.18.22-py3-none-any.whl.metadata (8.5 kB)
+Collecting pandera
+  Downloading pandera-0.26.1-py3-none-any.whl.metadata (10 kB)
+Collecting prometheus-client
+  Downloading prometheus_client-0.23.1-py3-none-any.whl.metadata (1.9 kB)
+Collecting opencensus-ext-stackdriver
+  Downloading opencensus_ext_stackdriver-0.8.0-py2.py3-none-any.whl.metadata (5.0 kB)
+Requirement already satisfied: structlog in c:\users\kadia\appdata\roaming\python\python314\site-packages (25.5.0)
+Collecting pytest
+  Downloading pytest-9.0.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting pytest-cov
+  Downloading pytest_cov-7.0.0-py3-none-any.whl.metadata (31 kB)
+Collecting pytest-asyncio
+  Downloading pytest_asyncio-1.2.0-py3-none-any.whl.metadata (4.1 kB)
+Collecting pytest-mock
+  Downloading pytest_mock-3.15.1-py3-none-any.whl.metadata (3.9 kB)
+Requirement already satisfied: httpx in c:\users\kadia\appdata\roaming\python\python314\site-packages (0.28.1)
+Collecting faker
+  Downloading faker-37.12.0-py3-none-any.whl.metadata (15 kB)
+Collecting black
+  Downloading black-25.9.0-py3-none-any.whl.metadata (83 kB)
+Collecting isort
+  Downloading isort-7.0.0-py3-none-any.whl.metadata (11 kB)
+Collecting flake8
+  Downloading flake8-7.3.0-py2.py3-none-any.whl.metadata (3.8 kB)
+Collecting mypy
+  Downloading mypy-1.18.2-cp314-cp314-win_amd64.whl.metadata (2.2 kB)
+Collecting pylint
+  Downloading pylint-4.0.2-py3-none-any.whl.metadata (12 kB)
+Collecting bandit
+  Downloading bandit-1.8.6-py3-none-any.whl.metadata (6.9 kB)
+Collecting safety
+  Downloading safety-3.7.0-py3-none-any.whl.metadata (11 kB)
+Collecting mkdocs
+  Downloading mkdocs-1.6.1-py3-none-any.whl.metadata (6.0 kB)
+Collecting mkdocs-material
+  Downloading mkdocs_material-9.6.23-py3-none-any.whl.metadata (19 kB)
+Requirement already satisfied: click in c:\users\kadia\appdata\roaming\python\python314\site-packages (8.3.0)
+Requirement already satisfied: python-dateutil in c:\users\kadia\appdata\roaming\python\python314\site-packages (2.9.0.post0)
+Requirement already satisfied: requests in c:\users\kadia\appdata\roaming\python\python314\site-packages (2.32.5)
+Requirement already satisfied: tenacity in c:\users\kadia\appdata\roaming\python\python314\site-packages (9.1.2)
+Collecting tqdm
+  Using cached tqdm-4.67.1-py3-none-any.whl.metadata (57 kB)
+Collecting pyyaml
+  Downloading pyyaml-6.0.3-cp314-cp314-win_amd64.whl.metadata (2.4 kB)
+Collecting jsonschema
+  Downloading jsonschema-4.25.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting apache-beam[gcp]
+  Downloading apache_beam-2.69.0.tar.gz (2.9 MB)
+     ---------------------------------------- 2.9/2.9 MB 1.5 MB/s  0:00:01
+  Installing build dependencies: started
+  Installing build dependencies: still running...
+  Installing build dependencies: still running...
+  Installing build dependencies: still running...
+  Installing build dependencies: still running...
+  Installing build dependencies: still running...
+  Installing build dependencies: still running...
+  Installing build dependencies: finished with status 'error'

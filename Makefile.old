@@ -1,0 +1,138 @@
+# DFI Platform v2.0 - Makefile
+# Automation for common development tasks
+
+.PHONY: help install test lint format clean deploy
+
+# Default target
+help:
+	@echo "DFI Platform v2.0 - Available Commands:"
+	@echo ""
+	@echo "  make install      - Install dependencies"
+	@echo "  make test         - Run all tests"
+	@echo "  make lint         - Run code linters"
+	@echo "  make format       - Format code with black/isort"
+	@echo "  make clean        - Remove build artifacts"
+	@echo "  make deploy-dev   - Deploy to development environment"
+	@echo "  make deploy-prod  - Deploy to production environment"
+	@echo "  make api          - Run API server locally"
+	@echo "  make docs         - Generate documentation"
+	@echo ""
+
+# Install dependencies
+install:
+	@echo "Installing dependencies..."
+	pip install --upgrade pip
+	pip install -r requirements.txt
+	pip install -e .
+	@echo "✓ Dependencies installed"
+
+# Run tests
+test:
+	@echo "Running tests..."
+	pytest tests/ -v --cov=src --cov-report=html --cov-report=term
+	@echo "✓ Tests completed. View coverage: htmlcov/index.html"
+
+# Run unit tests only
+test-unit:
+	pytest tests/unit/ -v
+
+# Run integration tests
+test-integration:
+	pytest tests/integration/ -v
+
+# Code quality checks
+lint:
+	@echo "Running linters..."
+	flake8 src/ tests/
+	pylint src/
+	mypy src/
+	@echo "✓ Linting completed"
+
+# Format code
+format:
+	@echo "Formatting code..."
+	black src/ tests/
+	isort src/ tests/
+	@echo "✓ Code formatted"
+
+# Security checks
+security:
+	@echo "Running security checks..."
+	bandit -r src/
+	safety check
+	@echo "✓ Security checks completed"
+
+# Clean build artifacts
+clean:
+	@echo "Cleaning build artifacts..."
+	rm -rf build/
+	rm -rf dist/
+	rm -rf *.egg-info
+	rm -rf .pytest_cache
+	rm -rf .mypy_cache
+	rm -rf htmlcov/
+	rm -rf .coverage
+	find . -type d -name __pycache__ -exec rm -rf {} +
+	find . -type f -name "*.pyc" -delete
+	@echo "✓ Cleaned"
+
+# Run API server locally
+api:
+	@echo "Starting API server..."
+	python src/api/main.py
+
+# Build Docker image
+docker-build:
+	@echo "Building Docker image..."
+	docker build -t dfi-platform:latest -f infrastructure/docker/Dockerfile.api .
+	@echo "✓ Docker image built"
+
+# Deploy to development
+deploy-dev:
+	@echo "Deploying to development environment..."
+	cd infrastructure/terraform && \
+	terraform workspace select dev && \
+	terraform apply -var-file=dev.tfvars -auto-approve
+	@echo "✓ Deployed to dev"
+
+# Deploy to production
+deploy-prod:
+	@echo "⚠️  Deploying to PRODUCTION..."
+	@read -p "Are you sure? (yes/no): " confirm && [ $$confirm = "yes" ] || exit 1
+	cd infrastructure/terraform && \
+	terraform workspace select prod && \
+	terraform apply -var-file=prod.tfvars
+	@echo "✓ Deployed to production"
+
+# Generate documentation
+docs:
+	@echo "Generating documentation..."
+	cd docs && mkdocs build
+	@echo "✓ Documentation generated: docs/site/index.html"
+
+# Database migrations
+migrate:
+	@echo "Running database migrations..."
+	python scripts/migration/migrate.py
+	@echo "✓ Migrations completed"
+
+# Load sample data
+load-data:
+	@echo "Loading sample data..."
+	python scripts/setup/load_sample_data.py
+	@echo "✓ Sample data loaded"
+
+# Train credit risk model
+train-model:
+	@echo "Training credit risk model..."
+	python src/models/credit_risk/train_sme_model.py \
+		--config config/dev/credit_risk_config.yaml
+	@echo "✓ Model training completed"
+
+# All checks before commit
+pre-commit: format lint test
+	@echo "✓ Pre-commit checks passed"
+
+# CI/CD pipeline
+ci: lint test security
+	@echo "✓ CI pipeline completed"

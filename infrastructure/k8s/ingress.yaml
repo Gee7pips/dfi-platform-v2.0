@@ -1,0 +1,227 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dfi-platform-ingress
+  namespace: dfi-platform
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: "dfi-platform-ip"
+    networking.gke.io/managed-certificates: "dfi-platform-cert"
+    kubernetes.io/ingress.allow-http: "false"
+    
+    # Cloud Armor security policy
+    cloud.google.com/armor-config: '{"dfi-platform-security-policy": "dfi-platform-armor-policy"}'
+    
+    # Backend configuration
+    cloud.google.com/backend-config: '{"default": "dfi-platform-backend-config"}'
+    
+    # IAP (Identity-Aware Proxy) - uncomment to enable
+    # kubernetes.io/ingress.allow-http: "false"
+    # ingress.gcp.kubernetes.io/pre-shared-cert: "dfi-platform-ssl-cert"
+    
+    # Rate limiting
+    ingress.kubernetes.io/rate-limit: "100"
+    
+    # CORS
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://dfi-portal.example.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    
+spec:
+  tls:
+  - secretName: dfi-platform-tls
+    hosts:
+    - api.dfi-platform.com
+    - admin.dfi-platform.com
+  
+  rules:
+  # Main API
+  - host: api.dfi-platform.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: dfi-platform-api
+            port:
+              number: 80
+  
+  # Admin interface
+  - host: admin.dfi-platform.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: dfi-platform-admin
+            port:
+              number: 80
+
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: dfi-platform-backend-config
+  namespace: dfi-platform
+spec:
+  # Session affinity
+  sessionAffinity:
+    affinityType: "CLIENT_IP"
+    affinityCookieTtlSec: 3600
+  
+  # Health check configuration
+  healthCheck:
+    checkIntervalSec: 10
+    timeoutSec: 5
+    healthyThreshold: 2
+    unhealthyThreshold: 3
+    type: HTTP
+    requestPath: /health
+    port: 8080
+  
+  # Connection draining
+  connectionDraining:
+    drainingTimeoutSec: 60
+  
+  # Timeout
+  timeoutSec: 60
+  
+  # Cloud CDN (optional - enable for static assets)
+  cdn:
+    enabled: false
+    cachePolicy:
+      includeHost: true
+      includeProtocol: true
+      includeQueryString: false
+    negativeCaching: true
+    negativeCachingPolicy:
+    - code: 404
+      ttl: 120
+    - code: 500
+      ttl: 0
+  
+  # IAP (Identity-Aware Proxy) - uncomment to enable
+  # iap:
+  #   enabled: true
+  #   oauthclientCredentials:
+  #     secretName: oauth-client-secret
+  
+  # Logging
+  logging:
+    enable: true
+    sampleRate: 1.0
+  
+  # Security Policy (Cloud Armor)
+  securityPolicy:
+    name: "dfi-platform-armor-policy"
+
+---
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: dfi-platform-cert
+  namespace: dfi-platform
+spec:
+  domains:
+  - api.dfi-platform.com
+  - admin.dfi-platform.com
+
+---
+# Cloud Armor Security Policy
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeSecurityPolicy
+metadata:
+  name: dfi-platform-armor-policy
+  namespace: dfi-platform
+spec:
+  description: "DFI Platform security policy with rate limiting and geo-restrictions"
+  
+  # Default rule - allow all (will be overridden by more specific rules)
+  rule:
+  # Rate limiting rule
+  - action: "rate_based_ban"
+    priority: 1000
+    match:
+      versionedExpr: "SRC_IPS_V1"
+      config:
+        srcIpRanges:
+        - "*"
+    rateLimitOptions:
+      conformAction: "allow"
+      exceedAction: "deny(429)"
+      enforceOnKey: "IP"
+      rateLimitThreshold:
+        count: 1000
+        intervalSec: 60
+      banDurationSec: 600
+    description: "Rate limit: 1000 requests per minute per IP"
+  
+  # Block known malicious IPs
+  - action: "deny(403)"
+    priority: 2000
+    match:
+      versionedExpr: "SRC_IPS_V1"
+      config:
+        srcIpRanges:
+        - "0.0.0.0/0"  # Replace with actual malicious IP ranges
+    description: "Block known malicious IPs"
+  
+  # Allow specific regions (Africa + major trading partners)
+  - action: "allow"
+    priority: 3000
+    match:
+      expr:
+        expression: "origin.region_code in ['ZA', 'KE', 'NG', 'GH', 'EG', 'MA', 'TZ', 'UG', 'ZM', 'ZW', 'BW', 'MW', 'MZ', 'AO', 'ET', 'RW', 'SN', 'CI', 'CM', 'CD', 'US', 'GB', 'FR', 'DE', 'CN', 'IN']"
+    description: "Allow traffic from Africa and major trading partners"
+  
+  # SQL injection protection
+  - action: "deny(403)"
+    priority: 4000
+    match:
+      expr:
+        expression: "evaluatePreconfiguredExpr('sqli-stable')"
+    description: "SQL injection protection"
+  
+  # XSS protection
+  - action: "deny(403)"
+    priority: 4001
+    match:
+      expr:
+        expression: "evaluatePreconfiguredExpr('xss-stable')"
+    description: "XSS protection"
+  
+  # LFI (Local File Inclusion) protection
+  - action: "deny(403)"
+    priority: 4002
+    match:
+      expr:
+        expression: "evaluatePreconfiguredExpr('lfi-stable')"
+    description: "Local file inclusion protection"
+  
+  # RCE (Remote Code Execution) protection
+  - action: "deny(403)"
+    priority: 4003
+    match:
+      expr:
+        expression: "evaluatePreconfiguredExpr('rce-stable')"
+    description: "Remote code execution protection"
+  
+  # Scanner detection
+  - action: "deny(403)"
+    priority: 4004
+    match:
+      expr:
+        expression: "evaluatePreconfiguredExpr('scannerdetection-stable')"
+    description: "Security scanner detection"
+  
+  # Default rule - deny all other traffic
+  - action: "deny(403)"
+    priority: 2147483647
+    match:
+      versionedExpr: "SRC_IPS_V1"
+      config:
+        srcIpRanges:
+        - "*"
+    description: "Default deny rule"

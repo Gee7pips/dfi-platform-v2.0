@@ -1,0 +1,44 @@
+# Dockerfile for ML Training Jobs
+# Optimized for Vertex AI Custom Training
+
+FROM python:3.10-slim
+
+# Install system dependencies for ML libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    make \
+    libgomp1 \
+    libatlas-base-dev \
+    gfortran \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install ML dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir \
+    google-cloud-aiplatform[pipelines] \
+    mlflow \
+    optuna
+
+# Copy training code
+COPY src/ ./src/
+COPY config/ ./config/
+COPY setup.py .
+
+# Install application
+RUN pip install --no-cache-dir -e .
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app
+
+# Default entry point for Vertex AI
+ENTRYPOINT ["python", "-m", "src.models.credit_risk.train_sme_model"]
